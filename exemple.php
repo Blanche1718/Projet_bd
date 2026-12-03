@@ -54,3 +54,18 @@ while ($ligne)
 
 
 
+
+
+<!-- // on va afficher la liste des membres du club --> 
+<label for="membre">Membre :</label>
+<select id="idMembre" name="idMembre" required>
+	<option value="">Choisir un membre</option>
+	<?php 
+	while ($membre=pg_fetch_array($liste_membres)){ ?>
+		<option value="<?= (int) $membre['ida']?>">
+			<?= htmlspecialchars($membre['nom'], ENT_QUOTES, 'UTF-8') ?>
+			 <?= htmlspecialchars($membre['prenom'], ENT_QUOTES, 'UTF-8') ?>
+		</option>
+	<?php } ?>
+
+</select>
