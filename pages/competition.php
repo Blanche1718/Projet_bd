@@ -4,8 +4,8 @@ session_start(); // on démarre la session pour pouvoir utiliser les variables d
 // pour les requetes ou pour faire appel à des tables/colonnes de la base utilise les noms en minuscules, 
 $reponse=$_SESSION['reponse'] ?? ''; // declaration de la variable de session qui va nous permettre d'afficher les messages dans une session et eviter qu'elle soit statique à chaque rechargement
 unset($_SESSION['reponse']); // on supprime la variable de session pour qu'elle ne soit pas affichée à chaque rechargement de la page
-
-require_once __DIR__ .'/connexion_bd.php'; 
+// on va inclure le fichier de connexion à la base de données
+require_once __DIR__ .'/../config/connexion_bd.php'; 
 
 //Enregistrement d'un type de compétition
 if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_type_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST
