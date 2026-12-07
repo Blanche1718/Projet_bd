@@ -10,7 +10,9 @@ $result = pg_query($connexion, $requet);
 </head>
 <body>
 <h1>Asso Sport</h1>
+<!-- Lien vers l'acceuil -->
 <p>
+<a href="/index.php">Accueil</a> 
 <a href="pages/adherents.php">Gestion des adherents</a> |
 <a href="pages/ajouter_adherent.php">Ajouter un adherent</a>
 <a href="pages/competition.php">Gestion des competitions</a> |

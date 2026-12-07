@@ -8,25 +8,25 @@ unset($_SESSION['reponse']); // on supprime la variable de session pour qu'elle 
 require_once __DIR__ .'/../config/connexion_bd.php'; 
 
 //Enregistrement d'un type de compétition
-if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_type_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST
-	$libelle=trim($_POST['libelle'] ?? '');
-	if ($libelle===''){
-		$reponse="Veuillez saisir un libellé";
-	}else{
-		$save_data=pg_query_params($connexion, 'insert into typecompetition(libelle) values($1) ON CONFLICT(libelle) DO NOTHING', [$libelle]); // on va utiliser la fonction pg_query_params() pour inserer les données dans la base de données et ON CONFLIT pour ne pas avoir de warning sur la page si la donnée existe déjà en base
-		if ($save_data===false){
-			$reponse="Erreur lors de l'enregistrement du type de compétition";
-		}else{
-			if (pg_affected_rows($save_data)===0){
-				$reponse="Ce type de compétition existe déjà";
-			}else{
-			$_SESSION['reponse'] = 'Type de compétition enregistré.';
-			header('Location: competition.php');
-			exit;
-			}
-		}
-	}
-}
+// if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_type_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST
+// 	$libelle=trim($_POST['libelle'] ?? '');
+// 	if ($libelle===''){
+// 		$reponse="Veuillez saisir un libellé";
+// 	}else{
+// 		$save_data=pg_query_params($connexion, 'insert into typecompetition(libelle) values($1) ON CONFLICT(libelle) DO NOTHING', [$libelle]); // on va utiliser la fonction pg_query_params() pour inserer les données dans la base de données et ON CONFLIT pour ne pas avoir de warning sur la page si la donnée existe déjà en base
+// 		if ($save_data===false){
+// 			$reponse="Erreur lors de l'enregistrement du type de compétition";
+// 		}else{
+// 			if (pg_affected_rows($save_data)===0){
+// 				$reponse="Ce type de compétition existe déjà";
+// 			}else{
+// 			$_SESSION['reponse'] = 'Type de compétition enregistré.';
+// 			header('Location: competition.php');
+// 			exit;
+// 			} 
+// 		}
+// 	}
+// }
 //Enregistrement d'une compétition
 if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST et si l'action est bien "creer_competition" pour savoir si c'est le formulaire d'enregistrement de compétition qui a été soumis
 	// si la methode envoyé par le formulaire est POST, on va récupérer les données du formulaire et les insérer dans la base de données
@@ -137,6 +137,11 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 	</script>
 <?php endif; ?>
 
+<!-- Lien vers l'acceuil -->
+<!-- <p>
+	<a href="/../index.php">Accueil</a>
+</p>
+
 <h2>Enregistrer un type de compétition</h2>
 <form method="post" action="competition.php">
 	<input type="hidden" name="action" value="creer_type_competition">
@@ -145,7 +150,14 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 	<input type="text" id="libelle" name="libelle" required>
 
 	<button type="submit">Enregistrer le type de compétition</button>
-</form>
+</form> -->
+
+
+<p>
+	<a href="/../index.php">Accueil</a>
+	<a href="type_competition.php">Gestion des Types de Compétitions</a>
+
+</p>
 
 <h2>Enregistrer une compétition</h2>
 

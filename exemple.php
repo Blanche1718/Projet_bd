@@ -81,3 +81,22 @@ require_once __DIR__ .'/competition.php';
 <body>
 
 </html> -->
+<tr>
+        <!-- afficher le libellé dans des champs qui deviennent modifiables lorsqu'on clique sur le bouton modifier ou supprimer -->
+        <td><?= htmlspecialchars($type_competition['libelle'], ENT_QUOTES, 'UTF-8') ?></td>
+
+        <td>
+            <form method="post" action="type_competition.php" style="display:inline;">
+                <input type="hidden" name="action" value="modifier_type_competition">
+                <input type="hidden" name="idtypecompet" value="<?= (int) $type_competition['idtypecompet'] ?>">
+                <button type="submit">Modifier</button>
+            </form>
+            <form method="post" action="type_competition.php" style="display:inline;">
+                <input type="hidden" name="action" value="supprimer_type_competition">
+                <input type="hidden" name="idtypecompet" value="<?= (int) $type_competition['idtypecompet'] ?>">
+                <button type="submit">Supprimer</button>
+            </form>
+        </td>
+
+
+
