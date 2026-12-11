@@ -30,11 +30,11 @@ require_once __DIR__ .'/../config/connexion_bd.php';
 //Enregistrement d'une compétition
 if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST et si l'action est bien "creer_competition" pour savoir si c'est le formulaire d'enregistrement de compétition qui a été soumis
 	// si la methode envoyé par le formulaire est POST, on va récupérer les données du formulaire et les insérer dans la base de données
-	$nom=trim($_POST['nom'] ?? '');
+	$nom=trim($_POST['nom'] ?? '');// on va utiliser trim() pour supprimer les espaces avant et après la chaine de caractere
 	$date=trim($_POST['date'] ?? ''); // en vrai trim() ici n'est pas vraiment necssaire parce que bon l'utilisateur choisit la date dans ce qu'on propose mais bonnnn je garde quand meme 
 	$lieu=trim($_POST['lieu'] ?? '');
-	$idTypeCompet=filter_var($_POST['idTypeCompet'] ?? '', FILTER_VALIDATE_INT); // là en mode vu que le form il envoie une chaine de caractere la fonction va permettre de le convertir en entier et si jamais c'est pas un entier, la fonction va renvoyer false
-
+	$idTypeCompet=filter_var($_POST['idtypecompet'] ?? '', FILTER_VALIDATE_INT); // là en mode vu que le form il envoie une chaine de caractere la fonction va permettre de le convertir en entier et si jamais c'est pas un entier, la fonction va renvoyer false
+  
 	if ($nom==='' || $date==='' || $lieu==='' || $idTypeCompet===false || $idTypeCompet<=0){
 		$reponse="Veuillez verifier les informations saisies";
 	}else{
@@ -99,7 +99,7 @@ if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='ajouter_m
 // on recupere les types de competitions
 $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from TypeCompetition order by libelle");
 // afficher la liste des compétitions avec leur type
-$liste_competitions = pg_query($connexion,"select c.idcompet, c.nom, c.date, c.lieu, t.libelle from Competition as c natural join TypeCompetition as t order by c.date");
+$liste_competitions = pg_query($connexion,"select c.idcompet, c.idtypecompet, c.nom, c.date, c.lieu, t.libelle from Competition as c natural join TypeCompetition as t order by c.date");
 
 // // on va afficher une erreur quand la requete ne passe pas 
 // if ( $liste_competitions==false){
@@ -159,6 +159,100 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 
 </p>
 
+
+<h2>Liste des compétitions</h2>
+<!-- afficher la liste des types de compétitions et au niveau de chaque type on aura un bouton supprimer et un bouton modifier -->
+<table border="3">
+    <tr>
+        <th>Nom</th>
+        <th>Lieu</th>
+        <th>Type de Compétition</th>
+		<th>Date</th>
+        <th>Actions</th>
+    </tr>
+    <?php while ($competition=pg_fetch_array($liste_competitions)): ?>
+
+    <tr>
+    <td>
+<!--
+- **`form="..."`** : indique à quel formulaire ce champ est associé.
+- **`modifier-`** : texte fixe qui sert à construire l’identifiant du formulaire.
+- **`(int)`** : convertit la valeur en entier.
+- **`$competition['idcompet']`** : récupère l’identifiant de la compétition affichée dans la ligne actuelle.
+
+Par exemple, si la compétition affichée a l’identifiant `12`, PHP produit :
+
+```html
+<input form="modifier-12">
+```
+
+Il faut alors que son formulaire ait exactement le même identifiant :
+
+```html
+<form id="modifier-12" method="post">
+``` -->
+            <input form="modifier-<?= (int) $competition['idcompet'] ?>" type="text" name="nom"
+                   value="<?= htmlspecialchars($competition['nom'], ENT_QUOTES, 'UTF-8') ?>"
+                   required>
+		</td>
+		<td>
+			<input form="modifier-<?= (int) $competition['idcompet'] ?>" type="text" name="lieu"
+                   value="<?= htmlspecialchars($competition['lieu'], ENT_QUOTES, 'UTF-8') ?>"
+                   required>
+		</td>
+		<td>
+			<!-- pg_result_seek() replace la position de lecture d’un résultat PostgreSQL.
+			 Ici,la boucle pg_fetch_array($liste_types_competitions) lit les types un par un. 
+			 Après le premier menu déroulant, elle a atteint la fin de la liste. Appeler :
+			pg_result_seek($liste_types_competitions, 0);
+			la replace au début (0), pour pouvoir relire les types et remplir le menu déroulant de la compétition suivante. 
+			On aurait aussi pu convertir le resultat de la requete en un tableau php qu'on va parcourir à nouveau à chaque fois mais flemme-->
+			
+				<?php pg_result_seek($liste_types_competitions,0)?>
+				<select form ="modifier-<?= (int) $competition['idcompet'] ?>" name="idtypecompet" required>
+			
+				 <?php
+				while ($type = pg_fetch_array($liste_types_competitions)) {
+					$selectionne = ((int) $type['idtypecompet'] === (int) $competition['idtypecompet'])
+						? 'selected'
+						: '';
+				?>
+					<option value="<?= (int) $type['idtypecompet'] ?>" <?= $selectionne ?>>
+						<?= htmlspecialchars($type['libelle'], ENT_QUOTES, 'UTF-8') ?>
+					</option>
+				<?php } ?>
+			</select>
+		</td>
+		<td>
+        	 <input form="modifier-<?= (int) $competition['idcompet'] ?>"
+               type="date" name="date"
+               value="<?= htmlspecialchars($competition['date'], ENT_QUOTES, 'UTF-8') ?>"
+               required>
+    	</td>
+
+        <td style="white-space: nowrap;">
+        <form id="modifier-<?= (int) $competition['idcompet'] ?>"
+              method="post" action="competition.php" style="display:inline;">
+            <input type="hidden" name="action" value="modifier_competition">
+            <input type="hidden" name="idcompet"
+                   value="<?= (int) $competition['idcompet'] ?>">
+            <button type="submit">Modifier</button>
+        </form>
+
+        <form method="post" action="competition.php" style="display:inline;">
+            <input type="hidden" name="action" value="supprimer_competition">
+            <input type="hidden" name="idcompet"
+                   value="<?= (int) $competition['idcompet'] ?>">
+            <button type="submit">Supprimer</button>
+        </form>
+    	</td>
+
+
+    </tr>
+    
+    <?php endwhile; ?>
+</table>
+
 <h2>Enregistrer une compétition</h2>
 
 <form method="post" action="competition.php">
@@ -173,19 +267,22 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 <label for="lieu">Lieu :</label>
 <input type="text" id="lieu" name="lieu" required>
 
-<label for="idTypeCompet">Type de compétition :</label>
-<select id="idTypeCompet" name="idTypeCompet" required>
-	// là je vais mettre l'option "Choisir un type " mais vu que sa valeur est nulle, il ne sera pas envoyé comme type 
+<label for="idtypecompet">Type de compétition :</label>
 
-	<option value="">Choisir un type</option>
-	// là ce que je vais faire c'est que je vais parcourir la liste des types de compétitions que j'ai récupéré plus tôt et je vais créer une option que je vais afficher dans le menu deroulant pour chaque type de compétition dans la liste
-	<?php 
-	while ($type_competition=pg_fetch_array($liste_types_competitions)){ ?>
+	<!-- // là je vais mettre l'option "Choisir un type " mais vu que sa valeur est nulle, il ne sera pas envoyé comme type  -->
+
+	
+	<!-- // là ce que je vais faire c'est que je vais parcourir la liste des types de compétitions que j'ai récupéré plus tôt et je vais créer une option que je vais afficher dans le menu deroulant pour chaque type de compétition dans la liste -->
+	<?php pg_result_seek($liste_types_competitions,0)?>
+	<select id="idtypecompet" name="idtypecompet" required>
+		<option value="">Choisir un type</option>
+	<?php while ($type_competition=pg_fetch_array($liste_types_competitions)){ ?>
 		<option value="<?= (int) $type_competition['idtypecompet']?>">
 			<?= htmlspecialchars($type_competition['libelle']) ?>
 		</option>
 	<?php } ?>
 
+	
 </select>
 
 	<button type="submit">Enregistrer la compétition</button>
@@ -199,11 +296,12 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 	
 <!-- // on va afficher la liste des compétitions  -->
 <label for="competition">Compétition :</label>
-<select id="idCompetition" name="idCompetition" required>
+
+	<?php pg_result_seek($liste_competitions,0)?>
+	<select id="idCompetition" name="idCompetition" required>
 	<option value="">Choisir une compétition</option>
-	<?php 
 	// on va parcourir la liste des compétitions que j'ai récupéré plus tôt et je vais créer une option que je vais afficher dans le menu deroulant pour chaque compétition dans la liste
-	while ($competition=pg_fetch_array($liste_competitions)){ ?>
+	<?php while ($competition=pg_fetch_array($liste_competitions)){ ?>
 		<option value="<?= (int) $competition['idcompet']?>">
 			<?= htmlspecialchars($competition['nom'], ENT_QUOTES, 'UTF-8') ?>
 		

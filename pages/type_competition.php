@@ -50,6 +50,41 @@ if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='modifier_
     }
 }
 
+// Supprimer le type de compétition
+if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='supprimer_type_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST
+    $idTypeCompet = filter_var($_POST['idtypecompet'] ?? '',FILTER_VALIDATE_INT);//ici je recupère l'id pour savoir quel libelle à supprimer dans la base
+    $libelle=trim($_POST['libelle'] ?? '');
+    if ( $idTypeCompet===false || $idTypeCompet<=0 || $libelle==='' ){
+        $reponse="Veuillez saisir un libellé";
+    }else{
+                // si le type est déjà utilisé dans la table competition, on ne pourra pas le supprimer, il faudra d'abord supprimer les competitions qui utilisent ce type de compétition
+                $check_competition=pg_query_params($connexion, 'select count(*) from competition where idtypecompet=$1', [$idTypeCompet]);
+                if ($check_competition===false){
+                    $reponse="Erreur lors de la vérification des competitions utilisant ce type de compétition. Ce type ne peut pas être supprimé.";
+                }else{
+                    // on compte dans combien de table il est utilisé 
+                    $count=pg_fetch_result($check_competition, 0, 0);
+                    if ($count>0){
+                        $reponse="Ce type de compétition est utilisé dans ".$count." competition(s). Veuillez d'abord supprimer ces competitions avant de supprimer ce type de compétition.";
+                    }else{
+                        $delete_data=pg_query_params($connexion, 'delete from typecompetition where idtypecompet=$1', [$idTypeCompet]); // on va utiliser la fonction pg_query_params() pour supprimer les données dans la base de données
+                        if ($delete_data===false){
+                            $reponse="Erreur lors de la suppression du type de compétition";
+                        }else{
+                            if (pg_affected_rows($delete_data)===0){
+                                $reponse="Ce type de compétition n'existe pas";
+                            }else{
+                                $_SESSION['reponse'] = 'Type de compétition supprimé.';
+                                header('Location: type_competition.php');
+                                exit;
+                            } 
+                        }
+                    }
+                    
+        }
+    }
+}
+
 
 // on recupere les types de competitions
 $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from TypeCompetition order by libelle");
@@ -74,39 +109,37 @@ $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from
 
 <h2>Liste des types de compétitions</h2>
 <!-- afficher la liste des types de compétitions et au niveau de chaque type on aura un bouton supprimer et un bouton modifier -->
-<table border="4">
+<table border="3">
     <tr>
         <th>Libellé</th>
         <th>Actions</th>
     </tr>
     <?php while ($type_competition=pg_fetch_array($liste_types_competitions)): ?>
-    
-    </tr>
+
     <tr>
-    <td colspan="2">
-        <form method="post" action="type_competition.php">
+    <td colspan="2" style="white-space: nowrap;">
+        <form method="post" action="type_competition.php" style="display:inline;">
             <input type="hidden" name="action" value="modifier_type_competition">
             <input type="hidden" name="idtypecompet"
                    value="<?= (int) $type_competition['idtypecompet'] ?>">
 
-            <label>
-                Libellé :
-                <input type="text" name="libelle"
-                       value="<?= htmlspecialchars($type_competition['libelle'], ENT_QUOTES, 'UTF-8') ?>"
-                       required>
-            </label>
-
-            <button type="submit">Enregistrer la modification</button>
+            <input type="text" name="libelle"
+                   value="<?= htmlspecialchars($type_competition['libelle'], ENT_QUOTES, 'UTF-8') ?>"
+                   required>
+            <button type="submit">Modifier</button>
         </form>
 
         <form method="post" action="type_competition.php" style="display:inline;">
             <input type="hidden" name="action" value="supprimer_type_competition">
-            <input type="hidden" name="idtypecompet"
-                   value="<?= (int) $type_competition['idtypecompet'] ?>">
+            <input type="hidden" name="idtypecompet" value="<?= (int) $type_competition['idtypecompet'] ?>">
+
+            <input type="hidden" name="libelle" value="<?= htmlspecialchars($type_competition['libelle'], ENT_QUOTES, 'UTF-8') ?>">
+            
             <button type="submit">Supprimer</button>
         </form>
     </td>
-</tr>
+    </tr>
+    
     <?php endwhile; ?>
 </table>
 
