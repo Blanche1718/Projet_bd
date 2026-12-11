@@ -34,7 +34,7 @@ if (isset($_POST["action"]) && $_POST["action"] == "ajouter_adherent") {
 
 <h2>Enregistrer un nouvel adherent</h2>
 
-<form method="post" action="adherents.php"></form>
+<form method="post" action="adherents.php">
 
     <label for="nom">Nom :</label>
     <input type="text" id="nom" name="nom" required>
