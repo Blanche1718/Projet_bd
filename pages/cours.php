@@ -86,7 +86,7 @@ if ($ida == "") {
         } else {
             echo "<table border=1>";
             echo "<tr>";
-            echo "<th>ID Cours</th>";
+            //echo "<th>ID Cours</th>";
             echo "<th>Discipline</th>";
             echo "<th>Niveau</th>";
             echo "<th>Jour (1-7)</th>";
@@ -110,7 +110,7 @@ if ($ida == "") {
                 $dateInscription = $cours["date_inscription"];
 
                 echo "<tr>";
-                echo "<td>$idc</td>";
+                //echo "<td>$idc</td>";
                 echo "<td>$discipline</td>";
                 echo "<td>$niveau</td>";
                 echo "<td>$jour</td>";
@@ -131,6 +131,7 @@ if ($ida == "") {
             }
 
             echo "</table>";
+            echo "<p><a href=\"liste_cours.php?ida=$ida\"><button type=\"button\">Ajouter des cours</button></a></p>";
         }
     } else {
         echo "<p>Erreur SQL lors de la recuperation des cours.</p>";

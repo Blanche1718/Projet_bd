@@ -205,7 +205,7 @@ $resultSelect = pg_query($connexion, $requeteSelect);
 if ($resultSelect) {
     echo "<table border=1>";
     echo "<tr>";
-    echo "<th>ID</th>";
+    //echo "<th>ID</th>";
     echo "<th>Nom</th>";
     echo "<th>Prenom</th>";
     echo "<th>Date de naissance</th>";
@@ -229,7 +229,7 @@ if ($resultSelect) {
         $date_adhesion = $ligne["date_adhesion"];
 
         echo "<tr>";
-        echo "<td>$ida</td>";
+        //echo "<td>$ida</td>";
         echo "<td>$nom</td>";
         echo "<td>$prenom</td>";
         echo "<td>$date_naissance</td>";
