@@ -1,3 +1,7 @@
+<p>
+    <a href="../index.php">Retour a l'accueil</a>
+</p>
+
 <?php
 session_start();  // on démarre la session pour pouvoir utiliser les variables de session
 // pour les requetes ou pour faire appel à des tables/colonnes de la base utilise les noms en minuscules, 
@@ -30,48 +34,8 @@ if (isset($_POST["action"]) && $_POST["action"] == "ajouter_adherent") {
         echo "Adherent ajoute.<br>";
     }
 }
-?>
 
-<h2>Enregistrer un nouvel adherent</h2>
 
-<form method="post" action="adherents.php">
-
-    <label for="nom">Nom :</label>
-    <input type="text" id="nom" name="nom" required>
-
-    <label for="prenom">Prénom :</label>
-    <input type="text" id="prenom" name="prenom" required>
-
-    <label for="date_naissance">Date de naissance :</label>
-    <input type="date" id="date_naissance" name="date_naissance" required>
-
-    <label for="sexe">Sexe :</label>
-    <select id="sexe" name="sexe" required>
-        <option value="">Choisir un sexe</option>
-        <option value="M">Masculin</option>
-        <option value="F">Féminin</option>
-    </select>
-
-    <label for="email">Email :</label>
-    <input type="email" id="email" name="email" required>
-
-    <label for="telephone">Téléphone :</label>
-    <input type="tel" id="telephone" name="telephone" required>
-
-    <label for="adresse">Adresse :</label>
-    <textarea id="adresse" name="adresse"></textarea>
-
-    <button type="submit" name="action" value="ajouter_adherent">Enregistrer l'adherent</button>
-
-</form>
-
-<?php
-//Afficher la liste des adherents
-$requeteSelect = "SELECT * FROM Adherent ORDER BY nom";
-$resultSelect = pg_query($connexion, $requeteSelect);
-?>
-
-<?php
 //supprimer un adherent
 if (isset($_POST["action"]) && $_POST["action"] == "supprimer_adherent") {
     if (isset($_POST["ida"])) {
@@ -86,9 +50,7 @@ if (isset($_POST["action"]) && $_POST["action"] == "supprimer_adherent") {
         }
     }
 }
-?>
 
-<?php
 // Enregistrement des modifications d'un adherent
 if (isset($_POST["action"]) && $_POST["action"] == "modifier_adherent") {
     $idaModif = "";
@@ -138,7 +100,9 @@ if (isset($_POST["action"]) && $_POST["action"] == "modifier_adherent") {
         echo "Adherent modifie.<br>";
     }
 }
+?>
 
+<?php
 // Recuperation des informations de l'adherent selectionne via $_GET["modifier"]
 $adherentAModifier = false;
 if (isset($_GET["modifier"])) {
@@ -150,7 +114,9 @@ if (isset($_GET["modifier"])) {
 }
 ?>
 
-<?php if ($adherentAModifier) { ?>
+<?php 
+//AFFICHER CA SI UN ADHERENT A ETE SELECTIONNE POUR MODIFICATION
+if ($adherentAModifier) { ?>
 <h2>Modifier l'adherent #<?= $adherentAModifier["ida"] ?></h2>
 <form method="post" action="adherents.php">
 <input type="hidden" name="action" value="modifier_adherent">
@@ -191,12 +157,55 @@ if (isset($_GET["modifier"])) {
 </form>
 <?php } ?>
 
+<h2>Enregistrer un nouvel adherent</h2>
+
+<form method="post" action="adherents.php">
+
+    <label for="nom">Nom :</label>
+    <input type="text" id="nom" name="nom" required>
+
+    <label for="prenom">Prénom :</label>
+    <input type="text" id="prenom" name="prenom" required>
+
+    <label for="date_naissance">Date de naissance :</label>
+    <input type="date" id="date_naissance" name="date_naissance" required>
+
+    <label for="sexe">Sexe :</label>
+    <select id="sexe" name="sexe" required>
+        <option value="">Choisir un sexe</option>
+        <option value="M">Masculin</option>
+        <option value="F">Féminin</option>
+    </select>
+
+    <label for="email">Email :</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="telephone">Téléphone :</label>
+    <input type="tel" id="telephone" name="telephone" required>
+
+    <label for="adresse">Adresse :</label>
+    <textarea id="adresse" name="adresse"></textarea>
+
+    <button type="submit" name="action" value="ajouter_adherent">Enregistrer l'adherent</button>
+
+</form>
+
+
+<?php
+//Afficher la liste des adherents
+$requeteSelect = "SELECT * FROM Adherent ORDER BY nom";
+$resultSelect = pg_query($connexion, $requeteSelect);
+?>
+
+
+
+
 <h2>Liste des adherents</h2>
 <?php
 if ($resultSelect) {
     echo "<table border=1>";
     echo "<tr>";
-    echo "<th>ID</th>";
+    //echo "<th>ID</th>";
     echo "<th>Nom</th>";
     echo "<th>Prenom</th>";
     echo "<th>Date de naissance</th>";
@@ -220,7 +229,7 @@ if ($resultSelect) {
         $date_adhesion = $ligne["date_adhesion"];
 
         echo "<tr>";
-        echo "<td>$ida</td>";
+        //echo "<td>$ida</td>";
         echo "<td>$nom</td>";
         echo "<td>$prenom</td>";
         echo "<td>$date_naissance</td>";

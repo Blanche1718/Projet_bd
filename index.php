@@ -14,7 +14,7 @@ $result = pg_query($connexion, $requet);
 <p>
 <a href="/index.php">Accueil</a> 
 <a href="pages/adherents.php">Gestion des adherents</a> |
-<a href="pages/ajouter_adherent.php">Ajouter un adherent</a>
+<a href="pages/liste_cours.php">Gestion des cours</a> |
 <a href="pages/competition.php">Gestion des competitions</a> |
 </p>
 <h2>Disciplines</h2>
