@@ -75,7 +75,7 @@ $resTousCours = pg_query($connexion, $sqlTousCours);
 <?php endif; ?>
 
 <?php if ($adherent): ?>
-    <p>Adherent concerne : <strong><?= htmlspecialchars($adherent["prenom"]) ?> <?= htmlspecialchars($adherent["nom"]) ?></strong> (ID : <?= htmlspecialchars($adherent["ida"]) ?>)</p>
+    <p>Adherent concerne : <strong><?= htmlspecialchars($adherent["prenom"]) ?> <?= htmlspecialchars($adherent["nom"]) ?></strong> </p>
 <?php endif; ?>
 
 <?php
