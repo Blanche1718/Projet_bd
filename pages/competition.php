@@ -19,7 +19,7 @@ if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_com
 	if ($nom==='' || $date==='' || $lieu==='' || $idTypeCompet===false || $idTypeCompet<=0){
 		$reponse="Veuillez verifier les informations saisies";
 	}else{
-		$save_data=pg_query_params($connexion, 'insert into competition(nom, date, lieu, idtypecompet) values($1,$2,$3,$4) ON CONFLICT(nom,date,lieu) DO NOTHING', [$nom,$date,$lieu,$idTypeCompet]); // on va utiliser la fonction pg_query_params() pour inserer les données dans la base de données et ON CONFLIT pour ne pas avoir de warning sur la page si la donnée existe déjà en base 
+		$save_data=pg_query_params($connexion, 'insert into competition(nom, date, lieu, idtypecompet) values($1,$2,$3,$4) ON CONFLICT(nom,date) DO NOTHING', [$nom,$date,$lieu,$idTypeCompet]); // on va utiliser la fonction pg_query_params() pour inserer les données dans la base de données et ON CONFLIT pour ne pas avoir de warning sur la page si la donnée existe déjà en base 
 		if ($save_data===false){
 			$reponse="Erreur lors de l'enregistrement de la compétition";
 		}else{
@@ -107,7 +107,25 @@ if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='ajouter_m
 // on recupere les types de competitions
 $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from TypeCompetition order by libelle");
 // afficher la liste des compétitions avec leur type
-$liste_competitions = pg_query($connexion,"select c.idcompet, c.idtypecompet, c.nom, c.date, c.lieu, t.libelle from Competition as c natural join TypeCompetition as t order by c.date");
+// $liste_competitions = pg_query($connexion,"select c.idcompet, c.idtypecompet, c.nom, c.date, c.lieu, t.libelle from Competition as c natural join TypeCompetition as t order by c.date");
+$liste_competitions = pg_query(
+    $connexion,
+    "SELECT c.idcompet, c.idtypecompet, c.nom, c.date, c.lieu, t.libelle,
+            EXISTS (
+                SELECT 1
+                FROM participationcompetition AS pc
+                WHERE pc.idcompet = c.idcompet
+                  AND (
+                      pc.classement IS NOT NULL
+                      OR pc.score IS NOT NULL
+                      OR pc.temps IS NOT NULL
+                  )
+            ) AS a_des_resultats
+     FROM competition AS c
+     NATURAL JOIN typecompetition AS t
+     ORDER BY c.date"
+);   
+// La requete dans le exists permet de voir s'il y a une ligne dans la table partcip..... oû les valeurs ne sont pas nuls pour la competition donnée histoire de savoir si la compet au moisn un resultat affiché ou non 
 
 
 // Liste des membres du clubs
@@ -220,13 +238,25 @@ Il faut alors que son formulaire ait exactement le même identifiant :
                    value="<?= (int) $competition['idcompet'] ?>">
             <button type="submit">Modifier</button>
         </form>
+<!-- Si la compétition a déjà un resultat on affiche voir Resultat sinon Enregistrer  -->
+		<?php if ($competition['a_des_resultats'] === 't'): ?>
+        <a href="resultats_compet.php?idcompet=<?= (int) $competition['idcompet'] ?>">
+            Voir les résultats
+        </a>
+    	<?php else: ?>
+        <a href="resultats_compet.php?idcompet=<?= (int) $competition['idcompet'] ?>">
+            Enregistrer les résultats
+        </a>
+    	<?php endif; ?>
 
-        <form method="post" action="competition.php" style="display:inline;">
+        <!-- <form method="post" action="competition.php" style="display:inline;">
             <input type="hidden" name="action" value="supprimer_competition">
             <input type="hidden" name="idcompet"
                    value="<?= (int) $competition['idcompet'] ?>">
             <button type="submit">Supprimer</button>
-        </form>
+        </form> -->
+
+
     	</td>
 
 

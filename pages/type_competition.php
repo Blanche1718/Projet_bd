@@ -105,6 +105,7 @@ $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from
 <!-- Lien vers l'acceuil -->
 <p>
 	<a href="/../index.php">Accueil</a>
+    <a href="competition.php">Gestion des Compétitions</a>
 </p>
 
 <h2>Liste des types de compétitions</h2>
