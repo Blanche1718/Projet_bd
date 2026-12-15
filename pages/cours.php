@@ -78,7 +78,7 @@ if ($ida == "") {
 } elseif (!$adherent) {
     echo "<p>Adherent introuvable.</p>";
 } else {
-    echo "<h2>Adherent : " . htmlspecialchars($adherent["prenom"]) . " " . htmlspecialchars($adherent["nom"]) . " (ID : " . htmlspecialchars($adherent["ida"]) . ")</h2>";
+    echo "<h2>Adherent : " . htmlspecialchars($adherent["prenom"]) . " " . htmlspecialchars($adherent["nom"]) . "</h2>";
 
     if ($resCours) {
         if (pg_num_rows($resCours) == 0) {
@@ -131,7 +131,7 @@ if ($ida == "") {
             }
 
             echo "</table>";
-            echo "<p><a href=\"liste_cours.php?ida=$ida\"><button type=\"button\">Ajouter des cours</button></a></p>";
+            echo "<p><a href=\"liste_cours.php?ida=$ida\"><button type=\"button\">S'inscrire à d'autres cours</button></a></p>";
         }
     } else {
         echo "<p>Erreur SQL lors de la recuperation des cours.</p>";
