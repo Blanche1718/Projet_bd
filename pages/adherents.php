@@ -243,7 +243,7 @@ if ($resultSelect) {
         echo "<a href=\"adherents.php?modifier=$ida\">Modifier</a> ";
         echo "<form method=\"post\" action=\"adherents.php\" onsubmit=\"return confirm('Voulez-vous vraiment supprimer cet adherent ?');\">";
         echo "<input type=\"hidden\" name=\"action\" value=\"supprimer_adherent\">";
-        echo "<input type=\"hidden\" name=\"ida\" value=\"$ida\">";
+        echo "<input type=\"hidden\" name=\"ida\" value=\"$ida\" >";
         echo "<input type=\"submit\" value=\"Supprimer\">";
         echo "</form>";
         echo "</td>";
