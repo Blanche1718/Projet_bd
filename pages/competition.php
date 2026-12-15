@@ -7,26 +7,7 @@ unset($_SESSION['reponse']); // on supprime la variable de session pour qu'elle 
 // on va inclure le fichier de connexion à la base de données
 require_once __DIR__ .'/../config/connexion_bd.php'; 
 
-//Enregistrement d'un type de compétition
-// if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_type_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST
-// 	$libelle=trim($_POST['libelle'] ?? '');
-// 	if ($libelle===''){
-// 		$reponse="Veuillez saisir un libellé";
-// 	}else{
-// 		$save_data=pg_query_params($connexion, 'insert into typecompetition(libelle) values($1) ON CONFLICT(libelle) DO NOTHING', [$libelle]); // on va utiliser la fonction pg_query_params() pour inserer les données dans la base de données et ON CONFLIT pour ne pas avoir de warning sur la page si la donnée existe déjà en base
-// 		if ($save_data===false){
-// 			$reponse="Erreur lors de l'enregistrement du type de compétition";
-// 		}else{
-// 			if (pg_affected_rows($save_data)===0){
-// 				$reponse="Ce type de compétition existe déjà";
-// 			}else{
-// 			$_SESSION['reponse'] = 'Type de compétition enregistré.';
-// 			header('Location: competition.php');
-// 			exit;
-// 			} 
-// 		}
-// 	}
-// }
+
 //Enregistrement d'une compétition
 if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_competition'){ // on va vérifier si la methode envoyé par le formulaire est POST et si l'action est bien "creer_competition" pour savoir si c'est le formulaire d'enregistrement de compétition qui a été soumis
 	// si la methode envoyé par le formulaire est POST, on va récupérer les données du formulaire et les insérer dans la base de données
@@ -52,12 +33,39 @@ if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='creer_com
 		}
 	}
 }
+// Modifier une compétition 
+if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='modifier_competition'){
+	$idCompetition=filter_var($_POST['idcompet'] ?? '', FILTER_VALIDATE_INT);
+	$name= trim($_POST['nom'] ?? '');
+	$lieu= trim($_POST['lieu'] ?? '');
+	$date=trim($_POST['date'] ?? '');
+	$idTypeCompet = filter_var($_POST['idtypecompet'] ?? '',FILTER_VALIDATE_INT);
+	if ($idCompetition===false || $idCompetition<=0 || $idTypeCompet===false || $idTypeCompet<=0 || $name===''|| $lieu===''|| $date===''){
+        $reponse="Veuillez saisir une valeur";
+    }else{
+        $update_data=pg_query_params($connexion, 'update competition set nom=$1, lieu=$2, date=$3, idTypeCompet=$4 where idcompet=$5', [$name, $lieu, $date, $idTypeCompet, $idCompetition]); // on va utiliser la fonction pg_query_params() pour inserer les données dans la base de données
+        if ($update_data===false){
+            $reponse="Erreur lors de la modification de la compétition";
+        }else{
+            if (pg_affected_rows($update_data)===0){
+                $reponse="Cette compétition n'existe pas";
+            }else{
+            $_SESSION['reponse'] = 'Compétition modifié.';
+            header('Location: competition.php');
+            exit;
+            } 
+        }
+    }
+	
+	
+}
 
 // Enregistrement d'un membre à une compétition
 if($_SERVER ['REQUEST_METHOD']==='POST' && ($_POST['action'] ?? '')==='ajouter_membre'){ // on va vérifier si la methode envoyé par le formulaire est POST et si l'action est bien "ajouter_membre" pour savoir si c'est le formulaire d'enregistrement de membre à une compétition qui a été soumis
-	// si la methode envoyé par le formulaire est POST, on va récupérer les données du formulaire et les insérer dans la base de données
+	// si la methode envoyé par le formulaire est POST, on va récupérer les données du formulaire et les insérer dans la base de données. 
+	// C'est le nom du champ que le post recupère pas l'id
 	$idMembres=$_POST['idMembres'] ?? []; // on recupere les membres selectionnés dans le formulaire
-	$idCompetition=filter_var($_POST['idCompetition'] ?? '', FILTER_VALIDATE_INT);
+	$idCompetition=filter_var($_POST['idcompet'] ?? '', FILTER_VALIDATE_INT);
 	// on va vérifier si les données sont valides
 	if (!is_array($idMembres) || empty($idMembres) || $idCompetition===false || $idCompetition<=0){
 		$reponse="Choisis une compétition et au moins un  membre.";
@@ -101,25 +109,7 @@ $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from
 // afficher la liste des compétitions avec leur type
 $liste_competitions = pg_query($connexion,"select c.idcompet, c.idtypecompet, c.nom, c.date, c.lieu, t.libelle from Competition as c natural join TypeCompetition as t order by c.date");
 
-// // on va afficher une erreur quand la requete ne passe pas 
-// if ( $liste_competitions==false){
-// 	die("Oups!Erreur lors de la récupération des compétitions");
-// }
 
-// // si on a pas de données
-// if(pg_num_rows($liste_competitions)===0){
-// 	echo "Aucune compétition enregistrée";
-// }
-
-// // on va parcourir mtn le tableau et afficher chaque ligne
-// while ($ligne_competition=pg_fetch_array($liste_competitions)){
-
-// 	echo htmlspecialchars($ligne_competition['nom']).""
-// 	.htmlspecialchars($ligne_competition['date'])." "
-// 	.htmlspecialchars($ligne_competition['lieu'])." "
-// 	.htmlspecialchars($ligne_competition['libelle'])."<br>";  
-
-// }
 // Liste des membres du clubs
 $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order by ida asc");
 
@@ -138,19 +128,11 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 <?php endif; ?>
 
 <!-- Lien vers l'acceuil -->
-<!-- <p>
+<!--  <p>
 	<a href="/../index.php">Accueil</a>
-</p>
+</p> -->
 
-<h2>Enregistrer un type de compétition</h2>
-<form method="post" action="competition.php">
-	<input type="hidden" name="action" value="creer_type_competition">
 
-	<label for="libelle">Libellé :</label>
-	<input type="text" id="libelle" name="libelle" required>
-
-	<button type="submit">Enregistrer le type de compétition</button>
-</form> -->
 
 
 <p>
@@ -298,9 +280,9 @@ Il faut alors que son formulaire ait exactement le même identifiant :
 <label for="competition">Compétition :</label>
 
 	<?php pg_result_seek($liste_competitions,0)?>
-	<select id="idCompetition" name="idCompetition" required>
+	<select id="idcompet" name="idcompet" required>
 	<option value="">Choisir une compétition</option>
-	// on va parcourir la liste des compétitions que j'ai récupéré plus tôt et je vais créer une option que je vais afficher dans le menu deroulant pour chaque compétition dans la liste
+	<!-- // on va parcourir la liste des compétitions que j'ai récupéré plus tôt et je vais créer une option que je vais afficher dans le menu deroulant pour chaque compétition dans la liste -->
 	<?php while ($competition=pg_fetch_array($liste_competitions)){ ?>
 		<option value="<?= (int) $competition['idcompet']?>">
 			<?= htmlspecialchars($competition['nom'], ENT_QUOTES, 'UTF-8') ?>
