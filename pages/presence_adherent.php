@@ -104,6 +104,7 @@ if ($ida != "" && $idc != "") {
 <html>
 <head>
 <title>Asso Sport - Presence adherent</title>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <h1>Presence de l'adherent</h1>

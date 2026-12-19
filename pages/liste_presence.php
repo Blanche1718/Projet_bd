@@ -106,6 +106,7 @@ if ($ids != "" && $idc != "") {
 <html>
 <head>
 <title>Asso Sport - Liste des presences</title>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <h1>Liste des presences de la seance</h1>

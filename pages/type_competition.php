@@ -107,6 +107,7 @@ $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from
 	<a href="/../index.php">Accueil</a>
     <a href="competition.php">Gestion des Compétitions</a>
 </p>
+<link rel="stylesheet" href="../style.css">
 
 <h2>Liste des types de compétitions</h2>
 <!-- afficher la liste des types de compétitions et au niveau de chaque type on aura un bouton supprimer et un bouton modifier -->
@@ -115,33 +116,42 @@ $liste_types_competitions=pg_query($connexion, "select idtypecompet,libelle from
         <th>Libellé</th>
         <th>Actions</th>
     </tr>
-    <?php while ($type_competition=pg_fetch_array($liste_types_competitions)): ?>
+    <?php while ($type_competition = pg_fetch_array($liste_types_competitions)): ?>
+    <?php $idType = (int) $type_competition['idtypecompet']; ?>
 
     <tr>
-    <td colspan="2" style="white-space: nowrap;">
-        <form method="post" action="type_competition.php" style="display:inline;">
-            <input type="hidden" name="action" value="modifier_type_competition">
-            <input type="hidden" name="idtypecompet"
-                   value="<?= (int) $type_competition['idtypecompet'] ?>">
-
-            <input type="text" name="libelle"
+        <!-- Première colonne : libellé modifiable -->
+        <td>
+            <input form="modifier-<?= $idType ?>"
+                   type="text"
+                   name="libelle"
                    value="<?= htmlspecialchars($type_competition['libelle'], ENT_QUOTES, 'UTF-8') ?>"
                    required>
-            <button type="submit">Modifier</button>
-        </form>
+        </td>
 
-        <form method="post" action="type_competition.php" style="display:inline;">
-            <input type="hidden" name="action" value="supprimer_type_competition">
-            <input type="hidden" name="idtypecompet" value="<?= (int) $type_competition['idtypecompet'] ?>">
+        <!-- Deuxième colonne : boutons d'action -->
+        <td style="white-space: nowrap;">
+            <form id="modifier-<?= $idType ?>"
+                  method="post"
+                  action="type_competition.php"
+                  style="display:inline;">
+                <input type="hidden" name="action" value="modifier_type_competition">
+                <input type="hidden" name="idtypecompet" value="<?= $idType ?>">
+                <button type="submit">Modifier</button>
+            </form>
 
-            <input type="hidden" name="libelle" value="<?= htmlspecialchars($type_competition['libelle'], ENT_QUOTES, 'UTF-8') ?>">
-            
-            <button type="submit">Supprimer</button>
-        </form>
-    </td>
+            <form method="post"
+                  action="type_competition.php"
+                  style="display:inline;">
+                <input type="hidden" name="action" value="supprimer_type_competition">
+                <input type="hidden" name="idtypecompet" value="<?= $idType ?>">
+                <input type="hidden" name="libelle"
+                       value="<?= htmlspecialchars($type_competition['libelle'], ENT_QUOTES, 'UTF-8') ?>">
+                <button type="submit">Supprimer</button>
+            </form>
+        </td>
     </tr>
-    
-    <?php endwhile; ?>
+<?php endwhile; ?>
 </table>
 
 

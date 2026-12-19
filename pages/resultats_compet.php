@@ -121,7 +121,7 @@ if (
             $reponse = "Erreur : vérifie les valeurs saisies. Le classement doit être positif et le score positif ou nul.";
         } else {
             $_SESSION['reponse'] = "Résultats enregistrés.";
-            header('Location: resultast_compet.php?idcompet=' . $idCompetition);
+            header('Location: resultats_compet.php?idcompet=' . $idCompetition);
             exit;
         }
     }
@@ -139,7 +139,7 @@ if (
     );
 }
 ?>
-
+<link rel="stylesheet" href="../style.css">
 <p><a href="competition.php">Retour aux compétitions</a></p>
 
 <?php if ($reponse !== ''): ?>

@@ -1,0 +1,144 @@
+/* Couleurs générales et texte */
+body {
+    margin: 0;
+    padding: 24px;
+    background-color: #f3f6fa;
+    color: #243247;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+/* Titres */
+h1 {
+    color: #17324d;
+    border-bottom: 3px solid #2b8a78;
+    padding-bottom: 10px;
+}
+
+h2 {
+    margin-top: 32px;
+    padding-left: 12px;
+    color: #205b63;
+    border-left: 5px solid #2b8a78;
+}
+
+/* Liens */
+a {
+    color: #176b87;
+}
+
+a:hover {
+    color: #10485b;
+}
+
+/* Tableaux */
+table {
+    width: 100%;
+    max-width: 1200px;
+    margin: 16px 0 28px;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+th,
+td {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    text-align: left;
+}
+
+th {
+    background-color: #17324d;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background-color: #f0f5f7;
+}
+
+/* Champs des formulaires : apparence commune */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 7px;
+    border: 1px solid #aebdca;
+    border-radius: 5px;
+    background-color: white;
+    color: #243247;
+    font: inherit;
+}
+
+/* Largeur des différents champs */
+input[type="text"],
+input[type="email"],
+input[type="tel"]
+ {
+    width: 100px;
+    height: 30px;
+}
+
+input[type="date"] {
+    width: 165px;
+    height: 30px;
+}
+
+input[type="number"] {
+    width: 100px;
+    height: 30px;
+}
+
+select {
+    width: 170px;
+}
+
+textarea {
+    width: 200px;
+    height: 30px;
+}
+
+/* Apparence des champs sélectionnés */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid #2b8a78;
+    border-color: #2b8a78;
+}
+
+/* Boutons */
+button,
+input[type="submit"] {
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 5px;
+    background-color: #20786c;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:hover,
+input[type="submit"]:hover {
+    background-color: #175c53;
+}
+
+/* Petits écrans */
+@media (max-width: 700px) {
+    body {
+        padding: 12px;
+    }
+
+    table {
+        font-size: 14px;
+    }
+
+    th,
+    td {
+        padding: 6px;
+    }
+}

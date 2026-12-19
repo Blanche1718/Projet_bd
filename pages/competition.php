@@ -158,7 +158,7 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 	<a href="type_competition.php">Gestion des Types de Compétitions</a>
 
 </p>
-
+<link rel="stylesheet" href="../style.css">
 
 <h2>Liste des compétitions</h2>
 <!-- afficher la liste des types de compétitions et au niveau de chaque type on aura un bouton supprimer et un bouton modifier -->

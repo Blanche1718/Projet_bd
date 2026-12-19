@@ -71,6 +71,7 @@ if ($dateDebut === '' || $dateFin === '') {
     }
 }
 ?>
+<link rel="stylesheet" href="../style.css">
 <p><a href="../index.php">Retour à l'accueil</a></p>
 <h1>Statistiques du club</h1>
 

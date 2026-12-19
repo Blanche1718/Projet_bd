@@ -66,6 +66,7 @@ if ($ida != "") {
 <html>
 <head>
 <title>Asso Sport - Cours de l'adherent</title>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <h1>Cours de l'adherent</h1>

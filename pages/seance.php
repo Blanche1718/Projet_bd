@@ -91,6 +91,7 @@ if ($idc != "") {
 <html>
 <head>
 <title>Asso Sport - Seances du cours</title>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <h1>Gestion des seances</h1>

@@ -9,6 +9,7 @@ $resultat = pg_query($connexion, $requete);
 <html>
 <head>
     <title>Asso Sport - Disciplines</title>
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
     <h1>Disciplines du club</h1>

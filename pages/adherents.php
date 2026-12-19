@@ -110,6 +110,7 @@ unset($_SESSION['reponse']); // on supprime la variable de session pour qu'elle 
 <p>
     <a href="../index.php">Retour a l'accueil</a>
 </p>
+<link rel="stylesheet" href="../style.css">
 <?php if ($reponse !== ''): ?>
     <p><?= htmlspecialchars($reponse) ?></p>
 <?php endif; ?>
@@ -197,6 +198,7 @@ if ($adherentAModifier) { ?>
 
     <label for="adresse">Adresse :</label>
     <textarea id="adresse" name="adresse"></textarea>
+    <!-- <input type="adresse" id="adresse" name="adresse"> -->
 
     <button type="submit" name="action" value="ajouter_adherent">Enregistrer l'adherent</button>
 

@@ -38,6 +38,7 @@ $resultatCompetitions = pg_query($connexion, $requetCompetitions);
 <html>
 <head>
     <title>Asso Sport - Accueil</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <h1>Asso Sport</h1>
