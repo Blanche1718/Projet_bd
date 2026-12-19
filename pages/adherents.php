@@ -1,25 +1,19 @@
-<p>
-    <a href="../index.php">Retour a l'accueil</a>
-</p>
-
 <?php
 session_start();  // on démarre la session pour pouvoir utiliser les variables de session
-// pour les requetes ou pour faire appel à des tables/colonnes de la base utilise les noms en minuscules, 
-$reponse=$_SESSION['reponse'] ?? ''; // declaration de la variable de session qui va nous permettre d'afficher les messages dans une session et eviter qu'elle soit statique à chaque rechargement
-unset($_SESSION['reponse']); // on supprime la variable de session pour qu'elle ne soit pas affichée à chaque rechargement de la page
+// pour les requetes ou pour faire appel à des tables/colonnes de la base utilise les noms en minuscules,
 // on va inclure le fichier de connexion à la base de données
-require_once __DIR__ .'/../config/connexion_bd.php';
+require_once __DIR__ . '/../config/connexion_bd.php';
 
 //Enregistrer un nouvel adherent
 
 if (isset($_POST["action"]) && $_POST["action"] == "ajouter_adherent") {
-    $nom = trim($_POST["nom"]??'');
-    $prenom = trim($_POST["prenom"]??'');
-    $date_naissance = trim($_POST["date_naissance"]??'');
-    $sexe = trim($_POST["sexe"]??'');
-    $email = trim($_POST["email"]??'');
-    $telephone = trim($_POST["telephone"]??'');
-    $adresse = trim($_POST["adresse"]??'');
+    $nom = trim($_POST["nom"] ?? '');
+    $prenom = trim($_POST["prenom"] ?? '');
+    $date_naissance = trim($_POST["date_naissance"] ?? '');
+    $sexe = trim($_POST["sexe"] ?? '');
+    $email = trim($_POST["email"] ?? '');
+    $telephone = trim($_POST["telephone"] ?? '');
+    $adresse = trim($_POST["adresse"] ?? '');
 
     $requeteInsert = "INSERT INTO Adherent (nom, prenom, date_naissance, sexe, email, telephone, adresse) VALUES ($1, $2, $3, $4, $5, $6, $7)";
     $resInsert = pg_query_params(
@@ -29,12 +23,14 @@ if (isset($_POST["action"]) && $_POST["action"] == "ajouter_adherent") {
     );
 
     if (!$resInsert) {
-        echo "Erreur SQL<br>";
+        $_SESSION['reponse'] = "Erreur SQL";
     } else {
-        echo "Adherent ajoute.<br>";
+        $_SESSION['reponse'] = "Adherent ajoute.";
     }
-}
 
+    header("Location: adherents.php");
+    exit;
+}
 
 //supprimer un adherent
 if (isset($_POST["action"]) && $_POST["action"] == "supprimer_adherent") {
@@ -44,11 +40,14 @@ if (isset($_POST["action"]) && $_POST["action"] == "supprimer_adherent") {
         $resSuppr = pg_query_params($connexion, $requeteSuppr, array($idaSuppr));
 
         if (!$resSuppr) {
-            echo "Erreur SQL lors de la suppression (l'adherent est peut-etre lie a d'autres tables).<br>";
+            $_SESSION['reponse'] = "Erreur SQL lors de la suppression (l'adherent est peut-etre lie a d'autres tables).";
         } else {
-            echo "Adherent supprime.<br>";
+            $_SESSION['reponse'] = "Adherent supprime.";
         }
     }
+
+    header("Location: adherents.php");
+    exit;
 }
 
 // Enregistrement des modifications d'un adherent
@@ -95,12 +94,25 @@ if (isset($_POST["action"]) && $_POST["action"] == "modifier_adherent") {
     );
 
     if (!$resUpdate) {
-        echo "Erreur SQL lors de la modification.<br>";
+        $_SESSION['reponse'] = "Erreur SQL lors de la modification.";
     } else {
-        echo "Adherent modifie.<br>";
+        $_SESSION['reponse'] = "Adherent modifie.";
     }
+
+    header("Location: adherents.php");
+    exit;
 }
+
+$reponse = $_SESSION['reponse'] ?? ''; // declaration de la variable de session qui va nous permettre d'afficher les messages dans une session et eviter qu'elle soit statique à chaque rechargement
+unset($_SESSION['reponse']); // on supprime la variable de session pour qu'elle ne soit pas affichée à chaque rechargement de la page
 ?>
+
+<p>
+    <a href="../index.php">Retour a l'accueil</a>
+</p>
+<?php if ($reponse !== ''): ?>
+    <p><?= htmlspecialchars($reponse) ?></p>
+<?php endif; ?>
 
 <?php
 // Recuperation des informations de l'adherent selectionne via $_GET["modifier"]
