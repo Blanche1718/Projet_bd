@@ -154,7 +154,7 @@ $liste_membres=pg_query($connexion, "select ida, nom, prenom from adherent order
 
 
 <p>
-	<a href="/../index.php">Accueil</a>
+	<a href="../index.php">Accueil</a>
 	<a href="type_competition.php">Gestion des Types de Compétitions</a>
 
 </p>

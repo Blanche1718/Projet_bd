@@ -121,6 +121,7 @@ $resTousCours = pg_query($connexion, $sqlTousCours);
 ?>
 <html>
 <head>
+<link rel="stylesheet" href="../style.css">
 <title>Asso Sport - Liste des cours</title>
 </head>
 <body>
