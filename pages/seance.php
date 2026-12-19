@@ -117,6 +117,7 @@ if ($idc != "") {
     </p>
 
     <h2>Ajouter une nouvelle seance</h2>
+    <p>Les séances ont lieu de mi-septembre à mi-juillet.</p>
     <form method="post" action="seance.php?idc=<?= htmlspecialchars($idc) ?>">
         <input type="hidden" name="action" value="ajouter_seance">
         <input type="hidden" name="idc" value="<?= htmlspecialchars($idc) ?>">
@@ -140,7 +141,7 @@ if ($idc != "") {
                 <th>Date</th>
                 <th>Statut actuel</th>
                 <th>Modifier le statut</th>
-                <th>Presences</th>
+                <th>Présences</th>
             </tr>
             <?php foreach ($seances as $s): ?>
                 <?php
