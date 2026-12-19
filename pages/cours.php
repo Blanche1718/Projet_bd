@@ -7,33 +7,6 @@ if (isset($_GET["ida"])) {
     $ida = $_GET["ida"];
 }
 
-$adherent = false;
-$resCours = false;
-
-if ($ida != "") {
-    // 1. Informations de l'adherent
-    $sqlAdherent = "SELECT ida, nom, prenom, email FROM adherent WHERE ida = $1";
-    $resAdherent = pg_query_params($connexion, $sqlAdherent, array($ida));
-    if ($resAdherent) {
-        $adherent = pg_fetch_array($resAdherent);
-    }
-
-    // 2. Cours auxquels l'adherent est inscrit
-    $sqlCours = "SELECT c.idc, d.nom AS discipline, c.niveau, c.jour, c.heure_debut, c.heure_fin,
-                        l.nom AS lieu, i.nom AS intervenant_nom, i.prenom AS intervenant_prenom,
-                        ic.date_inscription
-                 FROM inscriptioncours ic
-                 JOIN cours c ON ic.idc = c.idc
-                 JOIN discipline d ON c.idd = d.idd
-                 JOIN lieu l ON c.idl = l.idl
-                 JOIN intervenant i ON c.idi = i.idi
-                 WHERE ic.ida = $1
-                 ORDER BY c.jour, c.heure_debut";
-    $resCours = pg_query_params($connexion, $sqlCours, array($ida));
-}
-?>
-
-<?php
 // Desinscrire l'adherent d'un cours
 if (isset($_POST["action"]) && $_POST["action"] == "desinscrire_cours") {
     $idaDesinscr = "";
@@ -60,7 +33,36 @@ if (isset($_POST["action"]) && $_POST["action"] == "desinscrire_cours") {
         exit;
     }
 }
+
+$reponse = $_SESSION['reponse'] ?? '';
+unset($_SESSION['reponse']);
+$adherent = false;
+$resCours = false;
+
+if ($ida != "") {
+    // 1. Informations de l'adherent
+    $sqlAdherent = "SELECT ida, nom, prenom, email FROM adherent WHERE ida = $1";
+    $resAdherent = pg_query_params($connexion, $sqlAdherent, array($ida));
+    if ($resAdherent) {
+        $adherent = pg_fetch_array($resAdherent);
+    }
+
+    // 2. Cours auxquels l'adherent est inscrit
+    $sqlCours = "SELECT c.idc, d.nom AS discipline, c.niveau, c.jour, c.heure_debut, c.heure_fin,
+                        l.nom AS lieu, i.nom AS intervenant_nom, i.prenom AS intervenant_prenom,
+                        ic.date_inscription
+                 FROM inscriptioncours ic
+                 JOIN cours c ON ic.idc = c.idc
+                 JOIN discipline d ON c.idd = d.idd
+                 JOIN lieu l ON c.idl = l.idl
+                 JOIN intervenant i ON c.idi = i.idi
+                 WHERE ic.ida = $1
+                 ORDER BY c.jour, c.heure_debut";
+    $resCours = pg_query_params($connexion, $sqlCours, array($ida));
+}
 ?>
+
+
 <html>
 <head>
 <title>Asso Sport - Cours de l'adherent</title>
@@ -71,6 +73,10 @@ if (isset($_POST["action"]) && $_POST["action"] == "desinscrire_cours") {
     <a href="adherents.php">Retour a la liste des adherents</a> |
     <a href="../index.php">Retour a l'accueil</a>
 </p>
+
+<?php if ($reponse != ""): ?>
+    <p><strong><?= htmlspecialchars($reponse) ?></strong></p>
+<?php endif; ?>
 
 <?php
 if ($ida == "") {
@@ -95,6 +101,7 @@ if ($ida == "") {
             echo "<th>Lieu</th>";
             echo "<th>Intervenant</th>";
             echo "<th>Date inscription</th>";
+            echo "<th>Presence</th>";
             echo "<th>Action</th>";
             echo "</tr>";
 
@@ -119,7 +126,7 @@ if ($ida == "") {
                 echo "<td>$lieu</td>";
                 echo "<td>$intervenant</td>";
                 echo "<td>$dateInscription</td>";
-                echo "<td>";
+                echo "<td><a href='presence_adherent.php?ida=$ida&idc=$idc'>Voir plus</a></td>";                echo "<td>";
                 echo "<form method=\"post\" action=\"cours.php?ida=$ida\" onsubmit=\"return confirm('Voulez-vous vraiment desinscrire cet adherent de ce cours ?');\">";
                 echo "<input type=\"hidden\" name=\"action\" value=\"desinscrire_cours\">";
                 echo "<input type=\"hidden\" name=\"ida\" value=\"$ida\">";
@@ -131,11 +138,11 @@ if ($ida == "") {
             }
 
             echo "</table>";
-            echo "<p><a href=\"liste_cours.php?ida=$ida\"><button type=\"button\">S'inscrire à d'autres cours</button></a></p>";
         }
     } else {
         echo "<p>Erreur SQL lors de la recuperation des cours.</p>";
     }
+    echo "<p><a href=\"liste_cours.php?ida=$ida\"><button type=\"button\">S'inscrire à d'autres cours</button></a></p>";
 }
 
 pg_close($connexion);

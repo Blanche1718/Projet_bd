@@ -27,7 +27,7 @@ if (isset($_POST["action"]) && $_POST["action"] == "inscrire_cours") {
         $resInscr = pg_query_params($connexion, $sqlInscr, array($idaInscr, $idcInscr));
 
         if (!$resInscr) {
-            $_SESSION['reponse'] = "Erreur SQL : l'adherent est peut-etre deja inscrit a ce cours.";
+            $_SESSION['reponse'] = "Erreur : l'adherent est peut-etre deja inscrit à ce cours.";
         } else {
             $_SESSION['reponse'] = "Adherent inscrit au cours.";
         }
@@ -256,6 +256,7 @@ if ($resTousCours) {
         if ($adherent) {
             echo "<th>Action</th>";
         } else {
+            echo "<th>Seance</th>";
             echo "<th>Suppression</th>";
         }
         echo "</tr>";
@@ -290,6 +291,7 @@ if ($resTousCours) {
                 echo "</form>";
                 echo "</td>";
             } else {
+                echo "<td><a href=\"seance.php?idc=" . $idc . "\">Programmer de nouvelles seances</a></td>";  
                 echo "<td>";
                 echo "<form method=\"post\" action=\"liste_cours.php\" onsubmit=\"return confirm('Voulez-vous vraiment supprimer ce cours ?');\">";
                 echo "<input type=\"hidden\" name=\"action\" value=\"supprimer_cours\">";
@@ -305,6 +307,7 @@ if ($resTousCours) {
         echo "</table>";
         if (!$adherent && !$coursAajouter) {
         echo "<p><a href=\"liste_cours.php?ajouter=1\"><button type=\"button\">Ajouter un nouveau cours</button></a></p>";
+        echo "<p><a href=\"stat_cours.php\"><button type=\"button\">Voir les statistiques des cours</button></a></p>";
     }
     }
 } else {
