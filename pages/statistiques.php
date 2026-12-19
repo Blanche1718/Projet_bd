@@ -61,7 +61,7 @@ if ($dateDebut === '' || $dateFin === '') {
     }
 }
 ?>
-
+<p><a href="../index.php">Retour à l'accueil</a></p>
 <h1>Statistiques du club</h1>
 
 <form method="get" action="statistiques.php">
