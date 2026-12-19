@@ -16,22 +16,32 @@ if ($dateDebut === '' || $dateFin === '') {
     // Nombre de séances effectuées et moyenne des présents pour chaque cours.
     $statistiquesCours = pg_query_params(
         $connexion,
-        "SELECT idc, discipline, niveau,
+        "SELECT p.idc,
+                p.discipline,
+                p.niveau,
+                (
+                    SELECT COUNT(*)
+                    FROM inscriptioncours AS ic
+                    WHERE ic.idc = p.idc
+                ) AS nombre_inscrits,
                 COUNT(*) AS nombre_seances,
-                ROUND(AVG(nombre_presents), 2) AS moyenne_presents
-         FROM (
-             SELECT c.idc, d.nom AS discipline, c.niveau,
-                    s.ids, COUNT(p.ida) AS nombre_presents
-             FROM cours AS c
-             JOIN discipline AS d ON d.idd = c.idd
-             JOIN seance AS s ON s.idc = c.idc
-             LEFT JOIN presence AS p ON p.ids = s.ids
-             WHERE s.date BETWEEN $1 AND $2
-               AND s.statut = 'Effectuee'
-             GROUP BY c.idc, d.nom, c.niveau, s.ids
-         ) AS presences_par_seance
-         GROUP BY idc, discipline, niveau
-         ORDER BY moyenne_presents DESC",
+                ROUND(AVG(p.nombre_presents), 2) AS moyenne_presents
+        FROM (
+            SELECT c.idc,
+                    d.nom AS discipline,
+                    c.niveau,
+                    s.ids,
+                    COUNT(pr.ida) AS nombre_presents
+            FROM cours AS c
+            JOIN discipline AS d ON d.idd = c.idd
+            JOIN seance AS s ON s.idc = c.idc
+            LEFT JOIN presence AS pr ON pr.ids = s.ids
+            WHERE s.date BETWEEN $1 AND $2
+            AND s.statut = 'Effectuee'
+            GROUP BY c.idc, d.nom, c.niveau, s.ids
+        ) AS p
+        GROUP BY p.idc, p.discipline, p.niveau
+        ORDER BY moyenne_presents DESC",
         [$dateDebut, $dateFin]
     );
 
@@ -91,6 +101,7 @@ if ($dateDebut === '' || $dateFin === '') {
             <tr>
                 <th>Discipline</th>
                 <th>Niveau</th>
+                <th>Nombres d'inscrits au cours</th>
                 <th>Nombre de séances effectuées</th>
                 <th>Moyenne de présents par séance</th>
             </tr>
@@ -99,6 +110,7 @@ if ($dateDebut === '' || $dateFin === '') {
                 <tr>
                     <td><?= htmlspecialchars($cours['discipline'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($cours['niveau'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= (int) $cours['nombre_inscrits'] ?></td>
                     <td><?= (int) $cours['nombre_seances'] ?></td>
                     <td><?= htmlspecialchars($cours['moyenne_presents'], ENT_QUOTES, 'UTF-8') ?></td>
                 </tr>
