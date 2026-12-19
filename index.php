@@ -44,10 +44,12 @@ $resultatCompetitions = pg_query($connexion, $requetCompetitions);
     <h1>Asso Sport</h1>
 
     <p>
-        <a href="pages/discipline.php">Voir les disciplines</a>
+        <a href="pages/discipline.php">Voir les disciplines</a> |
         <!-- <a href="/index.php">Accueil</a> | -->
         <a href="pages/adherents.php">Gestion des adhérents</a> |
+        <a href="pages/intervenants.php">Gestion des intervenants</a> |
         <a href="pages/liste_cours.php">Gestion des cours</a> |
+        <a href="pages/lieu.php">Gestion des lieux</a> |
         <a href="pages/competition.php">Gestion des compétitions</a> |
         <a href="pages/statistiques.php">Voir les statistiques du club</a> |
         

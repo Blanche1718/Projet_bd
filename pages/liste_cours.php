@@ -122,7 +122,6 @@ $resTousCours = pg_query($connexion, $sqlTousCours);
 <html>
 <head>
 <title>Asso Sport - Liste des cours</title>
-<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <?php
@@ -306,6 +305,7 @@ if ($resTousCours) {
         }
 
         echo "</table>";
+        echo "<p><strong>Legende des jours :</strong> 1 - Lundi, 2 - Mardi, 3 - Mercredi, 4 - Jeudi, 5 - Vendredi, 6 - Samedi, 7 - Dimanche</p>";
         if (!$adherent && !$coursAajouter) {
         echo "<p><a href=\"liste_cours.php?ajouter=1\"><button type=\"button\">Ajouter un nouveau cours</button></a></p>";
     }

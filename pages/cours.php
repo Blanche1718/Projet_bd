@@ -139,6 +139,7 @@ if ($ida == "") {
             }
 
             echo "</table>";
+            echo "<p><strong>Legende des jours :</strong> 1 - Lundi, 2 - Mardi, 3 - Mercredi, 4 - Jeudi, 5 - Vendredi, 6 - Samedi, 7 - Dimanche</p>";
         }
     } else {
         echo "<p>Erreur SQL lors de la recuperation des cours.</p>";
