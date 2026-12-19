@@ -4,18 +4,13 @@ require_once __DIR__ . '/../config/connexion_bd.php';
 
 $idc = $_GET["idc"] ?? "";
 
-// 1. ACTIONS EN POST (toujours avant les SELECT)
+// 
 
-// Ajouter une nouvelle seance
+// Ajouter une nouvelle seance avec le statut "Planifiee"
 if (isset($_POST["action"]) && $_POST["action"] == "ajouter_seance") {
     $idcPost = trim($_POST["idc"] ?? "");
     $dateSeance = trim($_POST["date"] ?? "");
-    $statut = trim($_POST["statut"] ?? "Planifiee");
-
-    $statutsAutorises = array("Planifiee", "Effectuee", "Annulee");
-    if (!in_array($statut, $statutsAutorises, true)) {
-        $statut = "Planifiee";
-    }
+    $statut = "Planifiee";
 
     if ($idcPost != "" && $dateSeance != "") {
         $sqlInsert = "INSERT INTO seance (date, idc, statut)
@@ -31,7 +26,7 @@ if (isset($_POST["action"]) && $_POST["action"] == "ajouter_seance") {
         $_SESSION['reponse'] = "Veuillez renseigner une date de seance.";
     }
 
-    header("Location: seance.php?idc=" . urlencode($idcPost));
+    header("Location: seance.php?idc=" . $idcPost);
     exit;
 }
 
@@ -130,16 +125,6 @@ if ($idc != "") {
                 <td><input type="date" name="date" required></td>
             </tr>
             <tr>
-                <td>Statut</td>
-                <td>
-                    <select name="statut" required>
-                        <option value="Planifiee">Planifiee</option>
-                        <option value="Effectuee">Effectuee</option>
-                        <option value="Annulee">Annulee</option>
-                    </select>
-                </td>
-            </tr>
-            <tr>
                 <td colspan=2><input type="submit" value="Ajouter la seance"></td>
             </tr>
         </table>
@@ -154,6 +139,7 @@ if ($idc != "") {
                 <th>Date</th>
                 <th>Statut actuel</th>
                 <th>Modifier le statut</th>
+                <th>Presences</th>
             </tr>
             <?php foreach ($seances as $s): ?>
                 <?php
@@ -176,6 +162,15 @@ if ($idc != "") {
                             </select>
                             <input type="submit" value="Enregistrer">
                         </form>
+                    </td>
+                    <td>
+                        <?php if ($statutActuel === "Effectuee"): ?>
+                            <a href="liste_presence.php?ids=<?= htmlspecialchars($ids) ?>&idc=<?= htmlspecialchars($idc) ?>">Voir la liste des presences</a>
+                        <?php elseif ($statutActuel === "Annulee"): ?>
+                            x
+                        <?php else: ?>
+                            -
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

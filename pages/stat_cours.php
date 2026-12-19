@@ -1,4 +1,6 @@
+
 <?php
+/*
 session_start();
 require_once __DIR__ . '/../config/connexion_bd.php';
 
@@ -111,6 +113,7 @@ if (!$resStats) {
 }
 
 pg_close($connexion);
+*/
 ?>
 </body>
 </html>

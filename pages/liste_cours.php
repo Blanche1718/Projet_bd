@@ -291,7 +291,7 @@ if ($resTousCours) {
                 echo "</form>";
                 echo "</td>";
             } else {
-                echo "<td><a href=\"seance.php?idc=" . $idc . "\">Programmer de nouvelles seances</a></td>";  
+                echo "<td><a href=\"seance.php?idc=" . $idc . "\">Voir les seances</a></td>";  
                 echo "<td>";
                 echo "<form method=\"post\" action=\"liste_cours.php\" onsubmit=\"return confirm('Voulez-vous vraiment supprimer ce cours ?');\">";
                 echo "<input type=\"hidden\" name=\"action\" value=\"supprimer_cours\">";
@@ -307,7 +307,6 @@ if ($resTousCours) {
         echo "</table>";
         if (!$adherent && !$coursAajouter) {
         echo "<p><a href=\"liste_cours.php?ajouter=1\"><button type=\"button\">Ajouter un nouveau cours</button></a></p>";
-        echo "<p><a href=\"stat_cours.php\"><button type=\"button\">Voir les statistiques des cours</button></a></p>";
     }
     }
 } else {
