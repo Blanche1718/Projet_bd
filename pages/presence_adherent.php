@@ -44,7 +44,7 @@ if (isset($_POST["action"]) && $_POST["action"] == "enregistrer_presences") {
 $reponse = $_SESSION['reponse'] ?? '';
 unset($_SESSION['reponse']);
 
-// 2. VERIFICATIONS ET LECTURES SQL
+// VERIFICATIONS ET LECTURES SQL
 $adherent = false;
 $cours = false;
 $inscrit = false;
@@ -160,18 +160,28 @@ if ($ida != "" && $idc != "") {
                 </tr>
                 <?php foreach ($seancesPassees as $s): ?>
                     <?php
-                    $idsPast = $s["ids"];
-                    $presentPast = ((int)$s["est_present"] === 1);
+                    //je dois choisir si present ou abent juste si la seance est effectuee, sinon je laisse vide
+                    if ($s["statut"] === "Effectuee") {
+                        $idsPast = $s["ids"];
+                        $presentPast = ((int)$s["est_present"] === 1);
+                    } else {
+                        $idsPast = null;
+                        $presentPast = null;
+                    }
                     ?>
                     <tr>
                         <td><?= htmlspecialchars($s["date"]) ?></td>
                         <td><?= htmlspecialchars($s["statut"]) ?></td>
-                        <td>
-                            <select name="presence[<?= htmlspecialchars($idsPast) ?>]">
-                                <option value="absent" <?= !$presentPast ? "selected" : "" ?>>Absent</option>
-                                <option value="present" <?= $presentPast ? "selected" : "" ?>>Present</option>
-                            </select>
-                        </td>
+                        <?php if ($idsPast): ?>
+                            <td>
+                                <select name="presence[<?= htmlspecialchars($idsPast) ?>]">
+                                    <option value="absent" <?= !$presentPast ? "selected" : "" ?>>Absent</option>
+                                    <option value="present" <?= $presentPast ? "selected" : "" ?>>Present</option>
+                                </select>
+                            </td>
+                        <?php else: ?>
+                            <td>x</td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </table>
