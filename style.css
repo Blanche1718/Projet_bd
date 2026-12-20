@@ -79,7 +79,7 @@ input[type="text"],
 input[type="email"],
 input[type="tel"]
  {
-    width: 100px;
+    width: 200px;
     height: 30px;
 }
 
@@ -98,7 +98,7 @@ select {
 }
 
 textarea {
-    width: 200px;
+    width: 500px;
     height: 30px;
 }
 
